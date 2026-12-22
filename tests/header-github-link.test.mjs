@@ -16,10 +16,10 @@ test('页头 GitHub 按钮安全地打开个人主页并具有可访问名称', 
 	const githubLink = homePage.match(/<a\b(?=[^>]*class="github-link")[^>]*>[\s\S]*?<\/a>/)?.[0];
 
 	assert.ok(githubLink, '页头应包含 GitHub 按钮');
-	assert.match(githubLink, /href="https:\/\/github\.com\/DreamCasterZero"/);
+	assert.match(githubLink, /href="https:\/\/github\.com\/Syagao\/"/);
 	assert.match(githubLink, /target="_blank"/);
 	assert.match(githubLink, /rel="noreferrer"/);
-	assert.match(githubLink, /aria-label="访问 DreamCasterZero 的 GitHub"/);
+	assert.match(githubLink, /aria-label="访问 Syagao 的 GitHub"/);
 	assert.match(githubLink, /<svg\b[^>]*aria-hidden="true"/);
 });
 

@@ -9,10 +9,10 @@ interface Props {
 	description?: string;
 	image?: ImageMetadata;
 	type?: 'website' | 'article';
-	mainClass?: string;
+	layout?: 'archive' | 'post';
 }
 
-const { title, description, image, type = 'website', mainClass } = Astro.props;
+const { title, description, image, type = 'website', layout } = Astro.props;
 ---
 
 <!doctype html>
@@ -21,10 +21,10 @@ const { title, description, image, type = 'website', mainClass } = Astro.props;
 		<BaseHead title={title} description={description} image={image} type={type} />
 		<slot name="head" />
 	</head>
-	<body>
+	<body data-layout={layout}>
 		<a class="skip-link" href="#main-content">跳到主要内容</a>
 		<Header />
-		<main id="main-content" class={mainClass} tabindex="-1"><slot /></main>
+		<main id="main-content" tabindex="-1"><slot /></main>
 		<Footer />
 	</body>
 </html>

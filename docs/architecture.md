@@ -56,7 +56,7 @@ src/
 
 - `PageLayout.astro` 统一 HTML 外壳、SEO head、页头、主内容和页脚。
 - `BlogPost.astro` 在通用布局内增加文章标题、元数据、标签、目录、分享和前后文章导航。
-- `PostList.astro` 被旧兼容文章列表和标签页复用；首页使用独立的紧凑日期文章列表。
+- `PostList.astro` 被旧兼容文章列表和标签页复用；首页和按年份分组的归档使用 `CompactPostList.astro`，按标题、日期顺序输出。
 - `Header.astro`、`Footer.astro` 和 `ThemeToggle.astro` 提供全站品牌区、导航、页脚索引与主题切换。页头通过 Astro `Image` 组件处理 `pic/jiamo.jpg`，构建为尺寸受控的 WebP 头像。
 - `BaseHead.astro` 生成 canonical、RSS、Open Graph 和 Twitter 元数据，并在首屏脚本中恢复主题。
 - `Callout.astro` 是 MDX 可用的说明、提示和警告组件。
@@ -64,6 +64,7 @@ src/
 ## 样式系统
 
 - `src/styles/global.css` 定义颜色、宽度和字体等设计令牌，以及全局基础样式。
+- `PageLayout.astro` 通过 `data-layout` 指定页面布局。页头、主内容和页脚共用宽度变量，普通页面最大 780px，双栏归档最大 1020px，带侧栏目录的文章最大 1052px（含 780px 正文）。移动端两侧边距为 18px。
 - 组件和页面的具体样式大多与对应 `.astro` 文件放在一起。
 - 深色模式通过根元素的 `data-theme="dark"` 切换 CSS 变量。
 - 主题偏好先读取 `localStorage`，没有保存值时跟随系统偏好。

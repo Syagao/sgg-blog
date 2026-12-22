@@ -42,6 +42,7 @@ test('首页最新文章仅展示完整日期和标题', async () => {
 
 	assert.match(latestSection, /<time[^>]*>2026年8月25日<\/time>/);
 	assert.match(latestSection, /href="\/blog\/robot-motion-control-notes\/"[^>]*>从一个速度环开始：机器人运动控制的工程化笔记<\/a>/);
+	assert.match(latestSection, /<a [^>]*class="compact-title"[^>]*>[^<]+<\/a>\s*<time/);
 	assert.doesNotMatch(latestSection, /分钟阅读/);
 	assert.doesNotMatch(latestSection, /class="post-description"/);
 	assert.doesNotMatch(latestSection, /aria-label="文章标签"/);
@@ -53,13 +54,13 @@ test('首页区标题使用横线连接归档入口', async () => {
 	assert.match(latestSection, /<h2[^>]*>最新文章<\/h2><span[^>]*class="section-rule"[^>]*aria-hidden="true"[^>]*><\/span><a href="\/archive\/"[^>]*>查看全部/);
 });
 
-test('首页文章标题默认带下划线并在悬停时变红', async () => {
+test('首页文章标题默认带下划线并在悬停时变为樱粉色', async () => {
 	const homePage = await readHomePage();
 	const styles = await readBuiltStyles(homePage);
 
-	assert.ok(hasRule(styles, '.home-post-title', 'text-decoration-line:underline'), '首页文章标题应默认显示下划线');
-	assert.ok(hasRule(styles, ['.home-post-title', ':hover'], 'color:var(--nav-active)'), '悬停首页文章标题时文字应变红');
-	assert.ok(hasRule(styles, ['.home-post-title', ':focus-visible'], 'color:var(--nav-active)'), '键盘聚焦首页文章标题时文字应变红');
+	assert.ok(hasRule(styles, '.compact-title', 'text-decoration-line:underline'), '首页文章标题应默认显示下划线');
+	assert.ok(hasRule(styles, ['.compact-title', ':hover'], 'color:var(--nav-active)'), '悬停首页文章标题时文字应变为樱粉色');
+	assert.ok(hasRule(styles, ['.compact-title', ':focus-visible'], 'color:var(--nav-active)'), '键盘聚焦首页文章标题时文字应变为樱粉色');
 });
 
 test('首页版块区展示四个已确认方向及其说明', async () => {
@@ -75,7 +76,8 @@ test('首页版块区展示四个已确认方向及其说明', async () => {
 		assert.match(sectionsArea, new RegExp(`<p[^>]*>${description}<\\/p>`));
 	}
 
-	assert.equal(sectionsArea.match(/class="section-card"/g)?.length, 4);
+	const numbers = [...sectionsArea.matchAll(/<span[^>]*aria-hidden="true"[^>]*>(\d\d)<\/span>/g)];
+	assert.deepEqual(numbers.map((match) => match[1]), ['01', '02', '03', '04']);
 });
 
 test('尚无文章的首页版块不提供误导性的交互入口', async () => {
@@ -84,10 +86,11 @@ test('尚无文章的首页版块不提供误导性的交互入口', async () =>
 	assert.doesNotMatch(sectionsArea, /<(?:a|button)\b/);
 });
 
-test('首页版块在宽屏使用两列并在窄屏改为单列', async () => {
+test('首页版块保持两列并在窄屏隐藏说明', async () => {
 	const homePage = await readHomePage();
 	const styles = await readBuiltStyles(homePage);
 
 	assert.ok(hasRule(styles, '.section-grid', 'grid-template-columns:repeat(2,minmax(0,1fr))'), '宽屏版块应使用两列');
-	assert.ok(hasRule(styles, '.section-grid', 'grid-template-columns:1fr'), '窄屏版块应使用单列');
+	assert.ok(!hasRule(styles, '.section-grid', 'grid-template-columns:1fr'));
+	assert.ok(hasRule(styles, '.section-description', 'display:none'), '窄屏版块只保留编号和标题');
 });

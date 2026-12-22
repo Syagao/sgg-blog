@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { SITE_TITLE } from '../consts';
+import { SITE_HANDLE } from '../consts';
 import jiamoImage from '../../pic/jiamo.jpg';
 import GitHubLink from './GitHubLink.astro';
 import HeaderLink from './HeaderLink.astro';
@@ -8,21 +8,22 @@ import ThemeToggle from './ThemeToggle.astro';
 ---
 
 <header class="site-header">
-	<div class="header-inner">
+	<div class="header-inner page-width">
 		<a class="avatar-link" href="/">
 			<Image
 				class="brand-avatar"
 				src={jiamoImage}
 				alt="沈高高的头像"
-				width={88}
-				height={88}
+				width={208}
+				height={208}
+				densities={[1, 2]}
 				format="webp"
-				quality={80}
+				quality={90}
 				loading="eager"
 				fetchpriority="high"
 			/>
 		</a>
-		<a class="wordmark" href="/" aria-label={`${SITE_TITLE}首页`}>Shen Gao Gao</a>
+		<a class="wordmark" href="/" aria-label={`${SITE_HANDLE} 首页`}>{SITE_HANDLE}</a>
 		<nav aria-label="主导航">
 			<HeaderLink href="/">首页</HeaderLink>
 			<HeaderLink href="/archive/" activePaths={['/blog/']}>归档</HeaderLink>
@@ -36,7 +37,6 @@ import ThemeToggle from './ThemeToggle.astro';
 </header>
 
 <style>
-	.site-header { position: relative; z-index: 20; border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--background) 92%, transparent); }
 	.header-inner {
 		display: grid;
 		grid-template-columns: auto 1fr auto;
@@ -44,10 +44,8 @@ import ThemeToggle from './ThemeToggle.astro';
 		align-items: center;
 		column-gap: 1.125rem;
 		row-gap: 0.2rem;
-		width: min(100% - 2.5rem, var(--content-width));
-		min-height: 8.5rem;
-		margin-inline: auto;
-		padding-block: 1.25rem;
+		border-bottom: 1px solid var(--border);
+		padding-block: 1.625rem 1.5rem;
 	}
 
 	.avatar-link {
@@ -62,6 +60,9 @@ import ThemeToggle from './ThemeToggle.astro';
 		width: 88px;
 		height: 88px;
 		object-fit: cover;
+		/* 原图的人脸偏左上，缩放时让双眼落在头像框中央。 */
+		transform-origin: 33% 27%;
+		transform: scale(2.35);
 	}
 
 	.wordmark {
@@ -78,21 +79,24 @@ import ThemeToggle from './ThemeToggle.astro';
 		text-decoration: none;
 	}
 
+	.wordmark::after {
+		content: '';
+		display: inline-block;
+		margin-left: 4px;
+		width: 0.19em;
+		height: 0.19em;
+		background: var(--brand-dot);
+		border-radius: 50%;
+	}
+
 	nav {
 		grid-column: 2;
 		grid-row: 2;
 		align-self: start;
 		display: flex;
 		align-items: center;
-		gap: 1.25rem;
+		gap: 1.75rem;
 	}
-
-	nav :global(a + a) {
-		border-left: 1px dashed var(--border-strong);
-		padding-left: 1.25rem;
-	}
-
-	nav :global(a + a)::after { left: 1.25rem; }
 
 	.header-actions {
 		grid-column: 3;
@@ -110,11 +114,9 @@ import ThemeToggle from './ThemeToggle.astro';
 		.header-inner {
 			grid-template-columns: 3.5rem 1fr auto;
 			grid-template-rows: auto auto;
-			column-gap: 0.9rem;
-			row-gap: 0.75rem;
-			width: min(100% - 1.5rem, var(--content-width));
-			min-height: 0;
-			padding-block: 0.9rem 0.7rem;
+			column-gap: min(0.9rem, 3.6vw);
+			row-gap: 0.5625rem;
+			padding-block: 1.125rem 0.5625rem;
 		}
 
 		.avatar-link { grid-row: 1; border-radius: 0.55rem; }
@@ -127,8 +129,6 @@ import ThemeToggle from './ThemeToggle.astro';
 			gap: 0.4rem;
 			width: 100%;
 		}
-		nav :global(a + a) { border-left: 0; padding-left: 0; }
-		nav :global(a + a)::after { left: 0; }
 		.header-actions { grid-row: 1; }
 	}
 </style>

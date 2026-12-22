@@ -1,6 +1,7 @@
 ---
+import CompactPostList from '../components/CompactPostList.astro';
 import PageLayout from '../layouts/PageLayout.astro';
-import { formatDate, getPublishedPosts, getTagHref } from '../utils/blog';
+import { getPublishedPosts, getTagHref } from '../utils/blog';
 
 const posts = await getPublishedPosts();
 const postsByYear = new Map<string, typeof posts>();
@@ -15,8 +16,8 @@ for (const post of posts) {
 const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
 ---
 
-<PageLayout title="归档" description="沈高高的博客文章时间归档与标签索引。">
-	<div class="archive-page">
+<PageLayout layout="archive" title="归档" description="沈高高的博客文章时间归档与标签索引。">
+	<div class="page-container archive-page">
 		<header class="archive-header">
 			<h1>归档</h1>
 		</header>
@@ -27,14 +28,7 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
 					[...postsByYear].map(([year, yearPosts]) => (
 						<section class="archive-year" aria-labelledby={`year-${year}`}>
 							<h2 id={`year-${year}`}>{year}</h2>
-							<ul>
-								{yearPosts.map((post) => (
-									<li>
-										<time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
-										<a href={`/blog/${post.id}/`} class="archive-title">{post.data.title}</a>
-									</li>
-								))}
-							</ul>
+							<CompactPostList posts={yearPosts} />
 						</section>
 					))
 				) : (
@@ -63,12 +57,6 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
 </PageLayout>
 
 <style>
-	.archive-page {
-		width: min(100% - 2.5rem, var(--site-width));
-		margin-inline: auto;
-		padding-top: clamp(4.5rem, 9vw, 7.5rem);
-	}
-
 	.archive-header { margin-bottom: 2.8rem; }
 
 	.archive-header h1 {
@@ -82,7 +70,7 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
 	.archive-layout {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 15rem;
-		gap: clamp(3.5rem, 7vw, 6.5rem);
+		gap: 3.5rem;
 		align-items: start;
 	}
 
@@ -98,45 +86,6 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
 	}
 
 	.archive-year h2 { font-variant-numeric: tabular-nums; }
-
-	.archive-year ul,
-	.tag-index ul {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.archive-year li {
-		display: grid;
-		grid-template-columns: 9.2rem minmax(0, 1fr);
-		gap: 1.2rem;
-		align-items: baseline;
-		padding: 0.62rem 0;
-	}
-
-	.archive-year time {
-		color: var(--text-muted);
-		font-family: var(--font-sans);
-		font-size: 1rem;
-		font-variant-numeric: tabular-nums;
-		white-space: nowrap;
-	}
-
-	.archive-title {
-		color: var(--text);
-		font-size: 1.04rem;
-		line-height: 1.7;
-		text-decoration-line: underline;
-		text-decoration-thickness: 1px;
-		text-underline-offset: 0.2em;
-		transition: color 160ms ease, text-decoration-color 160ms ease;
-	}
-
-	.archive-title:hover,
-	.archive-title:focus-visible {
-		color: var(--nav-active);
-		text-decoration-color: var(--nav-active);
-	}
 
 	.tag-index h2 {
 		display: flex;
@@ -158,14 +107,16 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.55rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
 	}
 
 	.tag-index a {
 		display: block;
 		padding: 0.22rem 0.62rem;
-		border: 1px solid color-mix(in srgb, var(--nav-active) 28%, var(--border));
+		border: 1px solid var(--border-strong);
 		border-radius: 0.45rem;
-		background: color-mix(in srgb, var(--nav-active) 3%, var(--background));
 		color: var(--text);
 		font-size: 0.92rem;
 		line-height: 1.5;
@@ -183,22 +134,14 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
 	.empty-state { margin: 0; color: var(--text-muted); }
 
 	@media (max-width: 860px) {
-		.archive-layout { grid-template-columns: 1fr; gap: 3.5rem; }
+		.archive-layout { grid-template-columns: minmax(0, 1fr); }
 		.tag-index { max-width: 32rem; }
 	}
 
 	@media (max-width: 640px) {
-		.archive-page {
-			width: min(100% - 1.5rem, var(--site-width));
-			padding-top: 3.5rem;
-		}
-
 		.archive-header { margin-bottom: 2.2rem; }
 		.archive-header h1 { font-size: 2rem; }
 		.archive-year + .archive-year { margin-top: 2.6rem; }
 		.archive-year h2, .tag-index h2 { margin-bottom: 1.15rem; font-size: 1.3rem; }
-		.archive-year li { grid-template-columns: 1fr; gap: 0.12rem; padding: 0.68rem 0; }
-		.archive-year time { font-size: 0.88rem; }
-		.archive-title { font-size: 1rem; }
 	}
 </style>

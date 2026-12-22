@@ -41,7 +41,7 @@ test('文章详情页将归档标记为当前栏目', async () => {
 	assert.match(headerNavigation, /href="\/archive\/"[^>]*class="active"[^>]*aria-current="page"[^>]*>归档<\/a>/);
 });
 
-test('归档页按最近年份优先展示完整日期和文章标题', async () => {
+test('归档页按最近年份优先展示文章标题和完整日期', async () => {
 	const archivePage = await readBuiltPage('archive');
 	const year2026 = archivePage.indexOf('id="year-2026"');
 	const year2025 = archivePage.indexOf('id="year-2025"');
@@ -50,6 +50,7 @@ test('归档页按最近年份优先展示完整日期和文章标题', async ()
 	assert.ok(year2026 < year2025, '最近年份应排在前面');
 	assert.match(archivePage, /<time[^>]*>2026年8月25日<\/time>/);
 	assert.match(archivePage, /href="\/blog\/robot-motion-control-notes\/"[^>]*>从一个速度环开始：机器人运动控制的工程化笔记<\/a>/);
+	assert.match(archivePage, /class="compact-title"[^>]*>[^<]+<\/a>\s*<time/);
 	assert.doesNotMatch(archivePage, />Archive</);
 	assert.doesNotMatch(archivePage, />\d+ 分钟</);
 });
